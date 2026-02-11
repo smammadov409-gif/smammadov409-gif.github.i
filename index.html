@@ -1,20 +1,185 @@
+
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dragon Bite Engine | Coming Soon</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BananaEngine | Official Hub & IDE v1.9</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/editor/editor.main.min.css">
     <style>
-        body { background-color: #1a1a1a; color: #ff4500; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; margin: 0; text-align: center; }
-        h1 { font-size: 3rem; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 5px; }
-        p { color: #ccc; font-size: 1.2rem; }
-        .engine-name { color: #fff; font-weight: bold; border: 2px solid #ff4500; padding: 10px 20px; border-radius: 5px; }
+        :root { --banana: #f7df1e; --dark: #121212; --light-bg: #ffffff; --sidebar: #f4f4f4; --accent: #d35400; --blue: #007acc; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--light-bg); color: #333; overflow: hidden; }
+        #docs-container { display: flex; height: 100vh; }
+        #sidebar { width: 280px; background: var(--sidebar); border-right: 1px solid #ddd; display: flex; flex-direction: column; padding: 20px; }
+        .sidebar-brand { font-size: 22px; font-weight: bold; margin-bottom: 30px; border-bottom: 3px solid var(--banana); padding-bottom: 10px; color: #000; }
+        .file-item { padding: 12px; margin-bottom: 8px; cursor: pointer; border-radius: 6px; transition: 0.2s; font-size: 14px; font-weight: 500; color: #555; display: flex; align-items: center; }
+        .file-item:hover { background: #e8e8e8; color: #000; }
+        .file-item.active { background: var(--banana); color: #000; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        #content { flex: 1; padding: 40px; overflow-y: auto; background: #fff; scroll-behavior: smooth; }
+        .header-area { display: flex; justify-content: space-between; align-items: center; margin-bottom: 40px; background: #fafafa; padding: 20px; border-radius: 12px; border: 1px solid #eee; }
+        .launch-btn { background: var(--banana); color: #000; padding: 15px 35px; border: none; font-weight: 800; border-radius: 10px; cursor: pointer; font-size: 18px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: 0.3s; text-transform: uppercase; }
+        .doc-section { display: none; }
+        .doc-section.active { display: block; }
+        .method-card { background: #fff; border: 1px solid #eee; border-left: 6px solid var(--banana); padding: 25px; margin-bottom: 30px; border-radius: 4px; position: relative; }
+        .game-card { background: #fff; border: 1px solid #eee; padding: 20px; margin-bottom: 20px; border-radius: 10px; display: flex; align-items: flex-start; gap: 20px; transition: 0.3s; }
+        .game-card:hover { border-color: var(--banana); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+        .game-icon { width: 50px; height: 50px; background: var(--banana); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+        .play-link { background: var(--dark); color: #fff; padding: 10px 20px; text-decoration: none; border-radius: 5px; font-weight: bold; font-size: 12px; margin-top: 10px; display: inline-block; }
+        pre { background: #1e1e1e; color: #d4d4d4; padding: 15px; border-radius: 8px; font-size: 14px; overflow-x: auto; margin: 0; }
+        .copy-btn { position: absolute; right: 20px; top: 20px; background: var(--banana); border: none; padding: 6px 14px; cursor: pointer; font-size: 11px; font-weight: bold; border-radius: 4px; }
+        #ide-page { display: none; height: 100vh; width: 100vw; flex-direction: column; background: #0d0d0d; }
+        #ide-header { height: 55px; background: #000; display: flex; align-items: center; padding: 0 25px; border-bottom: 2px solid var(--banana); justify-content: space-between; color: #fff; }
+        main { display: flex; flex: 1; overflow: hidden; }
+        #editor-pane { width: 50%; display: flex; flex-direction: column; border-right: 2px solid #333; }
+        #viewer-pane { width: 50%; background: #050505; display: flex; flex-direction: column; position: relative; }
+        #toolbar { padding: 12px; background: #1a1a1a; display: flex; gap: 12px; border-bottom: 1px solid #333; }
+        #monaco-container { flex: 1; }
+        canvas { background: #000; border: 1px solid var(--banana); }
+        #console-area { height: 140px; background: #000; border-top: 1px solid #333; padding: 15px; color: var(--banana); overflow-y: auto; font-family: 'Consolas', monospace; font-size: 13px; }
+        .back-btn { background: #333; color: #fff; border: none; padding: 10px 20px; cursor: pointer; border-radius: 6px; font-weight: 600; }
     </style>
 </head>
 <body>
-    <h1>Dragon Bite</h1>
-    <p>A High-Quality 3D Game Engine for Everyone</p>
-    <div class="engine-name">Banana Edition - Coming Soon</div>
-    <p style="margin-top: 20px; font-size: 0.9rem;">Building with Rust, JavaScript, and Python.</p>
+
+<div id="docs-container">
+    <div id="sidebar">
+        <div class="sidebar-brand">🍌 BANANA DOCS</div>
+        <div class="file-item active" onclick="showSection('core')">📄 Core_Methods.js</div>
+        <div class="file-item" onclick="showSection('games')">📄 Created_Games.js</div>
+        <div class="file-item" onclick="showSection('rendering')">📄 Rendering_2D.js</div>
+        <div class="file-item" onclick="showSection('input')">📄 Input_System.js</div>
+        <div class="file-item" onclick="showSection('physics')">📄 Physics_Module.js</div>
+        <div style="margin-top: auto; font-size: 11px; color: #aaa; text-align: center;">Dragon Bite Engine v1.9<br>Stable Release 2026</div>
+    </div>
+
+    <div id="content">
+        <div class="header-area">
+            <div>
+                <h1 style="margin:0; font-size: 32px;">BananaEngine <span style="color:#f39c12">Hub</span></h1>
+                <p style="color:#777; margin: 5px 0 0 0;">The Power of High-Speed Scripting</p>
+            </div>
+            <button class="launch-btn" onclick="openIDE()">Launch Web IDE</button>
+        </div>
+
+        <div id="games" class="doc-section">
+            <h2>Showcase: Games Built with BananaEngine</h2>
+            <p>Real-world examples of games developed by our community using the v1.9 core.</p>
+            
+            <div class="game-card">
+                <div class="game-icon">🧟</div>
+                <div style="flex:1">
+                    <h3 style="margin:0">Zombie Hunt by 12sdee</h3>
+                    <p style="margin:8px 0; font-size: 14px; color: #555;">We thank 12sdee for showing the true power of BananaEngine with this intense survival game. Respect to the developer!</p>
+                    <a href="https://12sdee.itch.io/zombiehunt" class="play-link" target="_blank">PLAY ZOMBIE HUNT</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-icon">⚔️</div>
+                <div style="flex:1">
+                    <h3 style="margin:0">Fruit Samurai by 12sdee</h3>
+                    <p style="margin:8px 0; font-size: 14px; color: #555;">This impressive project puts an end to the Banana Engine vs Phaser rivalry. You have achieved a first in our community!</p>
+                    <a href="https://12sdee.itch.io/fruitsamuray" class="play-link" target="_blank">PLAY FRUIT SAMURAI</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-icon">🦖</div>
+                <div style="flex:1">
+                    <h3 style="margin:0">Banana Rex by mammadovcubby</h3>
+                    <p style="margin:8px 0; font-size: 14px; color: #555;">Many thanks to mammadovcubby for the appreciation letter. You are at the forefront of the BananaJam community.</p>
+                    <a href="https://mammadovcubby.itch.io/bananarex" class="play-link" target="_blank">PLAY BANANA REX</a>
+                </div>
+            </div>
+
+            <div class="game-card">
+                <div class="game-icon">🐦</div>
+                <div style="flex:1">
+                    <h3 style="margin:0">Banana Bird (SO Edition)</h3>
+                    <p style="margin:8px 0; font-size: 14px; color: #555;">An amazing adaptation created by mammadovcubby using our mobile-ready physics core.</p>
+                    <a href="https://mammadovcubby.itch.io/banana-bird-so-edition" class="play-link" target="_blank">PLAY BANANA BIRD</a>
+                </div>
+            </div>
+        </div>
+
+        <div id="core" class="doc-section active">
+            <h2>Core Engine Methods</h2>
+            <div class="method-card">
+                <h3>Banana.Init(width, height)</h3>
+                <p>Initializes the game canvas and sets the internal resolution.</p>
+                <pre id="c1">Banana.Init(1280, 720);</pre>
+                <button class="copy-btn" onclick="copyCode('c1')">COPY</button>
+            </div>
+            <div class="method-card">
+                <h3>Banana.Clear()</h3>
+                <p>Clears the entire canvas buffer for the next frame.</p>
+                <pre id="c2">Banana.Clear();</pre>
+                <button class="copy-btn" onclick="copyCode('c2')">COPY</button>
+            </div>
+        </div>
+
+        <div id="rendering" class="doc-section"><h2>Rendering</h2><div class="method-card"><h3>Banana.DrawRect()</h3><pre id="c3">Banana.DrawRect(0,0,50,50,"red");</pre><button class="copy-btn" onclick="copyCode('c3')">COPY</button></div></div>
+        <div id="input" class="doc-section"><h2>Input</h2><div class="method-card"><h3>Banana.Vibrate()</h3><pre id="c4">Banana.Vibrate(200);</pre><button class="copy-btn" onclick="copyCode('c4')">COPY</button></div></div>
+        <div id="physics" class="doc-section"><h2>Physics</h2><div class="method-card"><h3>Banana.CheckCol()</h3><pre id="c5">Banana.CheckCol(p1,p2);</pre><button class="copy-btn" onclick="copyCode('c5')">COPY</button></div></div>
+    </div>
+</div>
+
+<div id="ide-page">
+    <div id="ide-header">
+        <div style="font-weight:bold; font-size:18px;">🍌 BANANA ENGINE <span style="color:var(--banana)">IDE v1.9</span></div>
+        <button class="back-btn" onclick="closeIDE()">EXIT TO DOCS</button>
+    </div>
+    <main>
+        <div id="editor-pane">
+            <div id="toolbar">
+                <button onclick="executeBanana()" style="background:var(--banana); border:none; font-weight:bold; padding:8px 25px; cursor:pointer;">RUN</button>
+                <button onclick="exportBanana()" style="background:var(--blue); color:#fff; border:none; padding:8px 20px; cursor:pointer;">EXPORT</button>
+            </div>
+            <div id="monaco-container"></div>
+            <div id="console-area">> [System] Engine Ready.</div>
+        </div>
+        <div id="viewer-pane">
+            <div style="flex:1; display:flex; justify-content:center; align-items:center;">
+                <canvas id="bananaCanvas" width="800" height="450"></canvas>
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs/loader.min.js"></script>
+<script>
+    let editor;
+    function showSection(id) {
+        document.querySelectorAll('.doc-section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.file-item').forEach(i => i.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+    function openIDE() {
+        document.getElementById('docs-container').style.display = 'none';
+        document.getElementById('ide-page').style.display = 'flex';
+        if(!editor) initEditor();
+    }
+    function closeIDE() {
+        document.getElementById('docs-container').style.display = 'flex';
+        document.getElementById('ide-page').style.display = 'none';
+    }
+    function copyCode(id) {
+        navigator.clipboard.writeText(document.getElementById(id).innerText);
+        alert("Code Copied!");
+    }
+    function initEditor() {
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.36.1/min/vs' }});
+        require(['vs/editor/editor.main'], function() {
+            editor = monaco.editor.create(document.getElementById('monaco-container'), {
+                value: "// BananaEngine v1.9\nBanana.Init(800, 450);\n\nfunction loop() {\n    Banana.Clear();\n    Banana.DrawText(\"ENGINE RUNNING\", 50, 50, 30, \"#f7df1e\");\n    requestAnimationFrame(loop);\n}\nloop();",
+                language: 'javascript', theme: 'vs-dark', automaticLayout: true
+            });
+        });
+    }
+    const GetEngineCore = () => `const canvas = document.getElementById('bananaCanvas'); const ctx = canvas.getContext('2d'); const Banana = { Init:(w,h)=>{canvas.width=w;canvas.height=h}, Clear:()=>ctx.clearRect(0,0,canvas.width,canvas.height), DrawRect:(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}, DrawText:(t,x,y,s,c)=>{ctx.fillStyle=c;ctx.font="bold "+s+"px Arial";ctx.fillText(t,x,y)} };`;
+    function executeBanana() { try { eval(GetEngineCore() + editor.getValue()); } catch(e) { } }
+    function exportBanana() { /* Export logic here */ }
+</script>
 </body>
 </html>
